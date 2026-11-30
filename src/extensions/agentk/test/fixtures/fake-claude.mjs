@@ -75,6 +75,10 @@ if (args[0] === '-p') {
     const server = JSON.parse(readFileSync(args[mcp + 1], 'utf8')).mcpServers.kode_sessions;
     await reviewStepsVia(fake, input, (body) => postTools(server.env.KODE_HOOK_SOCK, server.env.KODE_HOOK_TOKEN, body));
     const usage = { input_tokens: 10, output_tokens: 20, cache_read_input_tokens: 300, cache_creation_input_tokens: 40 };
+    // stream-json: a message of the step's, then the result as its last line.
+    if (args[args.indexOf('--output-format') + 1] === 'stream-json') {
+      process.stdout.write(JSON.stringify({ type: 'assistant', message: { content: [{ type: 'text', text: 'Read the step file; reported.' }] } }) + '\n');
+    }
     process.stdout.write(JSON.stringify({ type: 'result', is_error: false, result: 'Reported.', total_cost_usd: 0.25, usage }), () => process.exit(0));
     await new Promise(() => undefined);
   }
@@ -516,9 +520,13 @@ process.on('SIGHUP', () => {
 // (1,024 bytes on macOS, 4,096 on Linux) and a longer typed prompt never arrives whole.
 if (process.stdin.isTTY) process.stdin.setRawMode(true);
 process.stdin.setEncoding('utf8');
-// Like Claude Code in an untrusted folder, or before its first-run setup is done: no hooks until
-// the dialog is answered.
-for (const [marker, text] of [['trust-prompt', 'Do you trust the files in this folder?'], ['setup-prompt', 'Choose the text style that looks best with your terminal']]) {
+// Like Claude Code in an untrusted folder, with an --add-dir folder it hasn't worked in (newer
+// versions), or before its first-run setup is done: no hooks until the dialog is answered.
+for (const [marker, text] of [
+  ['trust-prompt', 'Do you trust the files in this folder?'],
+  ['add-dir-prompt', `Adding a new directory:\r\n ${opt('--add-dir') ?? ''}\r\nThis session hasn't worked here before. Is this a directory you created or one you trust?`],
+  ['setup-prompt', 'Choose the text style that looks best with your terminal'],
+]) {
   if (existsSync(join(dir, marker))) {
     process.stdout.write(text + '\r\n');
     await new Promise((r) => process.stdin.once('data', r));
