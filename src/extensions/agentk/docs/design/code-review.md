@@ -468,10 +468,7 @@ Steps report through the same `review_report` and `review_score` tools, checked 
 schemas: the run's `mcp.json` (owner-only) starts `me_kode mcp` pointed at a private socket the CLI
 answers (`serveTools`, `KODE_HOOK_SOCK` and a one-time token), listing only those two tools
 (`KODE_TOOLS`). It names Meko's server (its URL and token from `meko token --json`, the way Kode
-reads them) only when the change's `MEKO.md` files list datapacks and Meko is running. Its base
-prompt then gives the passes a conversation_id (a new UUID per run) to send on every Meko call:
-Meko Cloud refuses a call without one or with one that isn't a UUID, and a pass left to make one
-up sends a name such as `cli-805d4c18f3-s1`. The run's
+reads them) only when the change's `MEKO.md` files list datapacks and Meko is running. The run's
 folder (`run/cli-reviews/<id>/`: the base prompt, step files, patches, `mcp.json`) is removed when
 it ends, however it ends, after `--out-dir` copies it; one a killed run left behind is removed by the next run once it's a day
 old.
@@ -519,7 +516,9 @@ here keeps its old text through Retry; the scorers' base is rendered again at ea
 
 **Meko.** In a trusted repo, Kode reads the `MEKO.md` files that apply (the root's and each
 changed file's ancestors': a table of Datapack, ID and What's in it, `src/shared/mekomd.ts`) and
-lists their datapacks in the base prompt. The passes search the gotchas datapack (its name ends in
+lists their datapacks in the base prompt, with a conversation_id for every Meko call (a new UUID per
+review: Meko Cloud refuses a call without one or with one that isn't a UUID, and a pass left to
+make one up sends a name such as `cli-805d4c18f3-s1`). The passes search the gotchas datapack (its name ends in
 `/gotchas`, as the cloud's miner names them) themselves with `knowledgebase_search` and its id, and
 may search the others with `context_search`; a finding credits a gotcha (`MG-<n>`) only with the
 sentence it instantiates, and Kode drops a credit without one. A credit keeps that sentence
