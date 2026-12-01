@@ -468,7 +468,10 @@ Steps report through the same `review_report` and `review_score` tools, checked 
 schemas: the run's `mcp.json` (owner-only) starts `me_kode mcp` pointed at a private socket the CLI
 answers (`serveTools`, `KODE_HOOK_SOCK` and a one-time token), listing only those two tools
 (`KODE_TOOLS`). It names Meko's server (its URL and token from `meko token --json`, the way Kode
-reads them) only when the change's `MEKO.md` files list datapacks and Meko is running. The run's
+reads them) only when the change's `MEKO.md` files list datapacks and Meko is running. Its base
+prompt then gives the passes a conversation_id (a new UUID per run) to send on every Meko call:
+Meko Cloud refuses a call without one or with one that isn't a UUID, and a pass left to make one
+up sends a name such as `cli-805d4c18f3-s1`. The run's
 folder (`run/cli-reviews/<id>/`: the base prompt, step files, patches, `mcp.json`) is removed when
 it ends, however it ends, after `--out-dir` copies it; one a killed run left behind is removed by the next run once it's a day
 old.
